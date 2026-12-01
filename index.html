@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="A private, simple expense tracker for monthly spending.">
+  <title>Spendwise — Expense Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root{--bg:#f5f5f5;--panel:#fff;--ink:#111;--muted:#777;--line:#e8e8e8;--soft:#f0f0f0;--accent:#111;--good:#16845b;--danger:#c43b3b;--radius:18px}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 18px}
+    .brand{font-weight:800;letter-spacing:-.7px;font-size:22px}.brand span{display:inline-block;background:#111;color:#fff;border-radius:7px;padding:3px 7px;margin-right:7px;font-size:15px}
+    .header-actions{display:flex;gap:8px}.icon-btn,.ghost{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;color:var(--ink)}
+    .month-row{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}.month-row h1{font-size:19px;margin:0}.month-controls{display:flex;gap:7px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:13px;box-shadow:0 2px 10px #00000004}
+    .eyebrow{font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.3px;text-transform:uppercase}
+    .total{font-size:36px;letter-spacing:-1.5px;font-weight:800;margin:7px 0 15px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:var(--soft);border-radius:14px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.stat strong{font-size:17px}
+    .progress{height:8px;background:#e9e9e9;border-radius:99px;overflow:hidden;margin-top:13px}.progress div{height:100%;background:#111;border-radius:99px;width:0}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}.section-head h2{font-size:16px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#eaeaea;padding:5px;border-radius:14px;margin:10px 0 17px}
+    .tab{border:0;background:transparent;padding:10px 4px;border-radius:10px;font-size:12px;color:#666;font-weight:650}.tab.active{background:#fff;color:#111;box-shadow:0 1px 4px #00000012}
+    .view{display:none}.view.active{display:block}
+    .primary{border:0;background:#111;color:white;border-radius:13px;padding:13px 16px;font-weight:700}.primary:active{transform:scale(.99)}.full{width:100%}
+    .expense-list{display:flex;flex-direction:column;gap:0}.expense{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.expense:last-child{border-bottom:0}
+    .emoji{width:42px;height:42px;border-radius:13px;background:#f1f1f1;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+    .expense-info{flex:1;min-width:0}.expense-info strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.expense-info small{color:var(--muted);font-size:12px}
+    .amount{font-weight:750;white-space:nowrap}.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.wide{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select{width:100%;border:1px solid var(--line);background:#fafafa;border-radius:11px;padding:12px;color:#111;min-width:0}
+    .actions{display:flex;gap:8px;margin-top:15px}.actions>*{flex:1}.secondary{border:1px solid var(--line);background:#fff;color:#111;border-radius:12px;padding:12px;font-weight:650}
+    .chart-card{min-height:245px}.chart-wrap{position:relative;height:205px;display:grid;place-items:center}.chart-wrap canvas{max-width:100%;max-height:205px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:#555}.dot{width:9px;height:9px;border-radius:50%}
+    .bar-chart{height:205px;width:100%}.bar-chart svg{width:100%;height:100%;overflow:visible}
+    .toolbar{display:flex;gap:8px;align-items:center}.toolbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px;background:#fff}
+    .settings-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}.settings-row:last-child{border:0}.settings-row select,.settings-row input{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;max-width:170px}
+    .notice{background:#f2f2f2;border-radius:12px;padding:12px;color:#555;font-size:12px;line-height:1.5;margin-top:12px}
+    .modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal.open{display:flex}.sheet{background:#fff;border-radius:22px 22px 16px 16px;padding:20px;width:min(100%,560px);max-height:92vh;overflow:auto}.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.sheet-top h2{font-size:18px;margin:0}
+    .toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:11px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:10;white-space:nowrap}.toast.show{opacity:1}
+    .danger{color:var(--danger)}footer{text-align:center;color:#999;font-size:11px;padding:18px 0}
+    @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.modal{align-items:center}.sheet{border-radius:22px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span>↗</span>Spendwise</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="langBtn" aria-label="Change language">中 / EN</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+  <div class="month-row">
+    <h1 id="monthTitle">This month</h1>
+    <div class="month-controls"><button class="icon-btn" id="prevMonth">‹</button><button class="icon-btn" id="nextMonth">›</button></div>
+  </div>
+  <section class="card">
+    <div class="eyebrow" data-i18n="totalSpent">Total spent this month</div>
+    <div class="total" id="monthTotal">RM 0.00</div>
+    <div class="stats">
+      <div class="stat"><small data-i18n="budget">Monthly budget</small><strong id="budgetValue">RM 0.00</strong></div>
+      <div class="stat"><small data-i18n="remaining">Remaining</small><strong id="remainingValue">—</strong></div>
+    </div>
+    <div class="progress"><div id="budgetProgress"></div></div>
+    <div class="small muted" id="budgetCaption" style="margin-top:7px">Set a budget in Settings</div>
+  </section>
+
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-view="home" data-i18n="home">Home</button>
+    <button class="tab" data-view="stats" data-i18n="statistics">Stats</button>
+    <button class="tab" data-view="history" data-i18n="history">History</button>
+    <button class="tab" data-view="settings" data-i18n="settings">Settings</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-home">
+      <div class="section-head"><h2 data-i18n="recent">Recent expenses</h2><button class="ghost" id="seeAll" data-i18n="seeAll">See all</button></div>
+      <div class="card expense-list" id="recentList"></div>
+      <button class="primary full" id="addBtn">＋ <span data-i18n="addExpense">Add expense</span></button>
+    </section>
+
+    <section class="view" id="view-stats">
+      <div class="section-head"><h2 data-i18n="categoryBreakdown">Category breakdown</h2><span class="small muted" id="statsMonth"></span></div>
+      <div class="card chart-card">
+        <div class="chart-wrap"><canvas id="pieChart" width="320" height="205"></canvas></div>
+        <div class="legend" id="pieLegend"></div>
+      </div>
+      <div class="section-head"><h2 data-i18n="monthlyTrend">Monthly trend</h2></div>
+      <div class="card chart-card"><div class="bar-chart" id="barChart"></div></div>
+      <div class="section-head"><h2 data-i18n="topCategories">Top categories</h2></div>
+      <div class="card expense-list" id="categoryList"></div>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="section-head"><h2 data-i18n="allExpenses">All expenses</h2></div>
+      <div class="toolbar"><input type="search" id="searchInput" placeholder="Search expenses…"><input type="month" id="filterMonth" aria-label="Filter month" style="max-width:145px"></div>
+      <div class="card expense-list" id="historyList" style="margin-top:12px"></div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="section-head"><h2 data-i18n="preferences">Preferences</h2></div>
+      <div class="card">
+        <div class="settings-row"><div><strong data-i18n="monthlyBudget">Monthly budget</strong><div class="small muted" data-i18n="budgetHint">Set your spending limit</div></div><input type="number" id="budgetInput" min="0" step=".01" placeholder="e.g. 1000"></div>
+        <div class="settings-row"><strong data-i18n="language">Language / 语言</strong><select id="languageSelect"><option value="en">English</option><option value="zh">中文</option></select></div>
+        <div class="settings-row"><strong data-i18n="dataBackup">Data backup</strong><div class="toolbar"><button class="secondary" id="exportBtn" data-i18n="export">Export</button><button class="secondary" id="importBtn" data-i18n="import">Import</button></div></div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <div class="settings-row"><div><strong data-i18n="clearData">Clear all data</strong><div class="small muted" data-i18n="clearHint">This cannot be undone</div></div><button class="secondary danger" id="clearBtn" data-i18n="clear">Clear</button></div>
+        <div class="notice" data-i18n="privacyNote">Your expenses are stored in this browser on this device. Export a backup regularly. Clearing Safari website data or changing devices may remove your records.</div>
+      </div>
+      <div class="section-head"><h2 data-i18n="about">About</h2></div>
+      <div class="card"><strong>Spendwise</strong><p class="small muted" data-i18n="aboutText">A simple bilingual expense tracker. No account or paid API required.</p><div class="small muted">Version 1.0.0</div></div>
+    </section>
+  </main>
+  <footer>Spendwise · Private by design · RM (MYR)</footer>
+</div>
+
+<div class="modal" id="expenseModal">
+  <div class="sheet">
+    <div class="sheet-top"><h2 id="modalTitle">Add expense</h2><button class="icon-btn" id="closeModal">✕</button></div>
+    <form id="expenseForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field wide"><label data-i18n="description">Description</label><input id="description" required maxlength="70" placeholder="e.g. Lunch / 午餐"></div>
+        <div class="field"><label data-i18n="amount">Amount (RM)</label><input id="amount" required type="number" min=".01" max="9999999" step=".01" inputmode="decimal" placeholder="0.00"></div>
+        <div class="field"><label data-i18n="date">Date</label><input id="date" required type="date"></div>
+        <div class="field wide"><label data-i18n="category">Category</label><select id="category"></select></div>
+        <div class="field wide"><label data-i18n="note">Note (optional)</label><input id="note" maxlength="120" placeholder="Add a note…"></div>
+      </div>
+      <div class="actions"><button type="button" class="secondary" id="cancelExpense" data-i18n="cancel">Cancel</button><button class="primary" type="submit" data-i18n="saveExpense">Save expense</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+ const KEY='spendwise-expenses-v1', SETTINGS='spendwise-settings-v1';
+ const categories=[
+  {id:'food',emoji:'🍜',en:'Food & drinks',zh:'饮食'},
+  {id:'transport',emoji:'🚗',en:'Transport',zh:'交通'},
+  {id:'shopping',emoji:'🛍️',en:'Shopping',zh:'购物'},
+  {id:'bills',emoji:'🧾',en:'Bills',zh:'账单'},
+  {id:'entertainment',emoji:'🎬',en:'Entertainment',zh:'娱乐'},
+  {id:'health',emoji:'💊',en:'Health',zh:'医疗保健'},
+  {id:'education',emoji:'📚',en:'Education',zh:'教育'},
+  {id:'other',emoji:'📦',en:'Other',zh:'其他'}
+ ];
+ const words={
+  en:{totalSpent:'Total spent this month',budget:'Monthly budget',remaining:'Remaining',home:'Home',statistics:'Stats',history:'History',settings:'Settings',recent:'Recent expenses',seeAll:'See all',addExpense:'Add expense',categoryBreakdown:'Category breakdown',monthlyTrend:'Monthly trend',topCategories:'Top categories',allExpenses:'All expenses',preferences:'Preferences',monthlyBudget:'Monthly budget',budgetHint:'Set your spending limit',language:'Language / 语言',dataBackup:'Data backup',export:'Export',import:'Import',clearData:'Clear all data',clearHint:'This cannot be undone',clear:'Clear',privacyNote:'Your expenses are stored in this browser on this device. Export a backup regularly. Clearing Safari website data or changing devices may remove your records.',about:'About',aboutText:'A simple bilingual expense tracker. No account or paid API required.',description:'Description',amount:'Amount (RM)',date:'Date',category:'Category',note:'Note (optional)',cancel:'Cancel',saveExpense:'Save expense',empty:'No expenses yet. Add your first expense!',search:'Search expenses…',budgetSet:'Budget set',overBudget:'Over budget by',underBudget:'left',noBudget:'Set a budget in Settings',saved:'Expense saved',deleted:'Expense deleted',imported:'Backup imported',exported:'Backup downloaded',confirmClear:'Delete ALL expense records and budget? This cannot be undone.',invalidFile:'Invalid backup file.',delete:'Delete',edit:'Edit',today:'Today',noResults:'No matching expenses.'},
+  zh:{totalSpent:'本月总支出',budget:'每月预算',remaining:'剩余预算',home:'首页',statistics:'统计',history:'记录',settings:'设置',recent:'最近支出',seeAll:'查看全部',addExpense:'添加支出',categoryBreakdown:'类别支出分析',monthlyTrend:'每月支出趋势',topCategories:'主要支出类别',allExpenses:'所有支出',preferences:'偏好设置',monthlyBudget:'每月预算',budgetHint:'设定你的支出上限',language:'语言 / Language',dataBackup:'资料备份',export:'导出',import:'导入',clearData:'清除所有资料',clearHint:'此操作无法撤销',clear:'清除',privacyNote:'支出记录储存在此设备的浏览器中。请定期导出备份。清除 Safari 网站资料或更换设备可能导致记录遗失。',about:'关于',aboutText:'简洁的双语支出记录工具，无需注册或付费 API。',description:'项目名称',amount:'金额（RM）',date:'日期',category:'类别',note:'备注（选填）',cancel:'取消',saveExpense:'保存支出',empty:'还没有支出记录，添加第一笔支出吧！',search:'搜索支出…',budgetSet:'已设定预算',overBudget:'超出预算',underBudget:'尚余',noBudget:'请在设置中设定预算',saved:'支出已保存',deleted:'支出已删除',imported:'备份已导入',exported:'备份已下载',confirmClear:'确定删除所有支出记录和预算吗？此操作无法撤销。',invalidFile:'备份文件无效。',delete:'删除',edit:'编辑',today:'今天',noResults:'找不到符合的支出记录。'}
+ };
+ let expenses=read(KEY,[]), settings=read(SETTINGS,{budget:0,lang:'en'}), lang=settings.lang||'en';
+ let shownDate=new Date(); shownDate.setDate(1);
+ const $=id=>document.getElementById(id), t=k=>words[lang][k]||k, money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+ function persist(){localStorage.setItem(KEY,JSON.stringify(expenses));localStorage.setItem(SETTINGS,JSON.stringify(settings))}
+ function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+ function parseDate(s){return new Date(s+'T12:00:00')}
+ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function cat(id){return categories.find(c=>c.id===id)||categories.at(-1)}
+ function catName(c){return lang==='zh'?c.zh:c.en}
+ function monthExpenses(key=monthKey(shownDate)){return expenses.filter(e=>e.date.startsWith(key))}
+ function total(items){return items.reduce((s,e)=>s+Number(e.amount),0)}
+ function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+ function fmtMonth(d){return new Intl.DateTimeFormat(lang==='zh'?'zh-CN':'en-MY',{month:'long',year:'numeric'}).format(d)}
+ function render(){
+  document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;el.textContent=t(k)});
+  $('monthTitle').textContent=fmtMonth(shownDate);$('statsMonth').textContent=fmtMonth(shownDate);
+  $('langBtn').textContent=lang==='en'?'中':'EN';$('languageSelect').value=lang;
+  const items=monthExpenses(), sum=total(items), budget=Number(settings.budget)||0, remain=budget-sum;
+  $('monthTotal').textContent=money(sum);$('budgetValue').textContent=budget?money(budget):'—';
+  $('remainingValue').textContent=budget?money(Math.max(0,remain)):(lang==='zh'?'未设定':'—');
+  $('remainingValue').style.color=budget&&remain<0?'var(--danger)':'var(--ink)';
+  $('budgetProgress').style.width=budget?Math.min(100,sum/budget*100)+'%':'0%';
+  $('budgetCaption').textContent=budget?(remain<0?t('overBudget')+' '+money(-remain):money(remain)+' '+t('underBudget')):t('noBudget');
+  renderList($('recentList'),[...expenses].sort(sortDesc).slice(0,5));
+  renderCharts(items);renderHistory();
+  $('budgetInput').value=settings.budget||'';
+  populateCategories();
+ }
+ function sortDesc(a,b){return b.date.localeCompare(a.date)||b.createdAt-a.createdAt}
+ function renderList(el,items){
+  el.innerHTML=items.length?items.map(e=>{const c=cat(e.category);return `<div class="expense"><div class="emoji">${c.emoji}</div><div class="expense-info"><strong>${esc(e.description)}</strong><small>${catName(c)} · ${esc(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div class="amount">${money(e.amount)}</div></div>`}).join(''):`<div class="empty">${t('empty')}</div>`;
+ }
+ function renderHistory(){
+  const key=$('filterMonth').value, q=$('searchInput').value.trim().toLowerCase();
+  const list=[...expenses].sort(sortDesc).filter(e=>(!key||e.date.startsWith(key))&&(!q||(e.description+' '+e.note+' '+catName(cat(e.category))).toLowerCase().includes(q)));
+  $('historyList').innerHTML=list.length?list.map(e=>{const c=cat(e.category);return `<div class="expense"><div class="emoji">${c.emoji}</div><div class="expense-info"><strong>${esc(e.description)}</strong><small>${catName(c)} · ${esc(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div style="text-align:right"><div class="amount">${money(e.amount)}</div><div style="display:flex;gap:9px;justify-content:flex-end;margin-top:6px"><button class="small ghost" data-edit="${e.id}">${t('edit')}</button><button class="small ghost danger" data-delete="${e.id}">${t('delete')}</button></div></div></div>`}).join(''):`<div class="empty">${t('noResults')}</div>`;
+ }
+ const palette=['#111111','#555555','#888888','#aaaaaa','#c7c7c7','#6d6d6d','#333333','#dddddd'];
+ function renderCharts(items){
+  const sums=categories.map(c=>({c,v:items.filter(e=>e.category===c.id).reduce((s,e)=>s+Number(e.amount),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const canvas=$('pieChart'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+  const all=sums.reduce((s,x)=>s+x.v,0);
+  if(!all){ctx.fillStyle='#999';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(lang==='zh'?'本月暂无数据':'No spending data yet',160,105);$('pieLegend').innerHTML='';}
+  else{
+   let start=-Math.PI/2; sums.forEach((x,i)=>{const end=start+x.v/all*Math.PI*2;ctx.beginPath();ctx.moveTo(160,102);ctx.arc(160,102,78,start,end);ctx.closePath();ctx.fillStyle=palette[categories.indexOf(x.c)%palette.length];ctx.fill();start=end});
+   ctx.beginPath();ctx.arc(160,102,48,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle='#111';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(money(all),160,106);
+   $('pieLegend').innerHTML=sums.map(x=>`<div class="legend-item"><span class="dot" style="background:${palette[categories.indexOf(x.c)%palette.length]}"></span>${catName(x.c)} · ${money(x.v)}</div>`).join('');
+  }
+  const last=[];for(let i=5;i>=0;i--){const d=new Date(shownDate.getFullYear(),shownDate.getMonth()-i,1);const k=monthKey(d);last.push({label:new Intl.DateTimeFormat(lang==='zh'?'zh-CN':'en',{month:'short'}).format(d),value:total(monthExpenses(k))})}
+  const max=Math.max(1,...last.map(x=>x.value)),w=320,h=190,base=155,barW=25,gap=25;
+  $('barChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Monthly spending bar chart"><line x1="8" y1="${base}" x2="312" y2="${base}" stroke="#ddd"/>${last.map((x,i)=>{const bh=x.value/max*112,xp=17+i*50;return `<rect x="${xp}" y="${base-bh}" width="${barW}" height="${Math.max(2,bh)}" rx="5" fill="#222"/><text x="${xp+barW/2}" y="${base+19}" text-anchor="middle" font-size="10" fill="#888">${x.label}</text>`}).join('')}</svg>`;
+  $('categoryList').innerHTML=sums.length?sums.map(x=>`<div class="expense"><div class="emoji">${x.c.emoji}</div><div class="expense-info"><strong>${catName(x.c)}</strong><small>${all?Math.round(x.v/all*100):0}%</small></div><div class="amount">${money(x.v)}</div></div>`).join(''):`<div class="empty">${lang==='zh'?'本月暂无数据':'No spending data yet'}</div>`;
+ }
+ function populateCategories(){const old=$('category').value;$('category').innerHTML=categories.map(c=>`<option value="${c.id}">${c.emoji} ${catName(c)}</option>`).join('');if(old)$('category').value=old}
+ function openModal(e){
+  $('expenseForm').reset();$('editId').value=e?.id||'';$('modalTitle').textContent=e?t('edit'):t('addExpense');
+  $('description').value=e?.description||'';$('amount').value=e?.amount||'';$('date').value=e?.date||new Date().toLocaleDateString('en-CA');$('category').value=e?.category||'food';$('note').value=e?.note||'';
+  $('expenseModal').classList.add('open');setTimeout(()=>$('description').focus(),100);
+ }
+ function closeModal(){$('expenseModal').classList.remove('open')}
+ $('expenseForm').addEventListener('submit',ev=>{
+  ev.preventDefault();const id=$('editId').value;
+  const record={id:id||crypto.randomUUID(),description:$('description').value.trim(),amount:Math.round(Number($('amount').value)*100)/100,date:$('date').value,category:$('category').value,note:$('note').value.trim(),createdAt:Date.now()};
+  if(!record.description||!record.date||!Number.isFinite(record.amount)||record.amount<=0)return;
+  if(id){const i=expenses.findIndex(x=>x.id===id);if(i>=0)expenses[i]={...expenses[i],...record,createdAt:expenses[i].createdAt}}
+  else expenses.push(record);
+  persist();closeModal();render();toast(t('saved'));
+ });
+ $('addBtn').onclick=()=>openModal();$('closeModal').onclick=closeModal;$('cancelExpense').onclick=closeModal;
+ $('expenseModal').addEventListener('click',e=>{if(e.target===$('expenseModal'))closeModal()});
+ $('prevMonth').onclick=()=>{shownDate.setMonth(shownDate.getMonth()-1);render()};
+ $('nextMonth').onclick=()=>{shownDate.setMonth(shownDate.getMonth()+1);render()};
+ $('seeAll').onclick=()=>switchView('history');$('settingsBtn').onclick=()=>switchView('settings');
+ $('langBtn').onclick=()=>{lang=lang==='en'?'zh':'en';settings.lang=lang;persist();render()};
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+ function switchView(v){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));if(v==='history')renderHistory();if(v==='stats')renderCharts(monthExpenses())}
+ $('budgetInput').addEventListener('change',()=>{settings.budget=Math.max(0,Number($('budgetInput').value)||0);persist();render();toast(t('budgetSet'))});
+ $('languageSelect').onchange=e=>{lang=e.target.value;settings.lang=lang;persist();render()};
+ $('searchInput').oninput=renderHistory;$('filterMonth').onchange=renderHistory;
+ $('historyList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const item=expenses.find(x=>x.id===edit.dataset.edit);if(item)openModal(item)}if(del){if(confirm(lang==='zh'?'确定删除这笔支出吗？':'Delete this expense?')){expenses=expenses.filter(x=>x.id!==del.dataset.delete);persist();render();toast(t('deleted'))}}});
+ $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,expenses,settings},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='spendwise-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast(t('exported'))};
+ $('importBtn').onclick=()=>$('importFile').click();
+ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.expenses))throw Error();expenses=data.expenses.filter(x=>x&&x.id&&x.date&&Number(x.amount)>0);if(data.settings){settings={...settings,...data.settings};lang=settings.lang||lang}persist();render();toast(t('imported'))}catch{alert(t('invalidFile'))}e.target.value=''};
+ $('clearBtn').onclick=()=>{if(confirm(t('confirmClear'))){expenses=[];settings.budget=0;persist();render();toast(t('deleted'))}};
+ if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ render();
+})();
+</script>
+</body>
+</html>
